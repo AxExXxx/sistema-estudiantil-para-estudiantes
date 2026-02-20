@@ -1,0 +1,1480 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <title>Sistema de Asistencias - Instituto Educativo</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            height: 100%;
+            overflow-x: hidden;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            padding: 10px;
+        }
+
+        .container-main {
+            max-width: 100%;
+            margin: 0 auto;
+            animation: fadeIn 0.6s ease-in-out;
+            width: 100%;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Header */
+        .header {
+            background: rgba(255, 255, 255, 0.98);
+            padding: 16px;
+            border-radius: 18px;
+            margin-bottom: 16px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+            position: relative;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+        }
+
+        .logo-institucion {
+            color: #667eea;
+            font-size: 18px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 12px;
+            animation: slideInLeft 0.6s ease-out;
+        }
+
+        .logo-institucion i {
+            font-size: 28px;
+            animation: spin 3s linear infinite;
+        }
+
+        @keyframes slideInLeft {
+            from { opacity: 0; transform: translateX(-30px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .titulo-principal {
+            text-align: center;
+            color: #333;
+            font-size: 28px;
+            font-weight: 800;
+            margin-bottom: 0;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin: 8px 0;
+        }
+
+        .reloj-digital {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 12px 18px;
+            border-radius: 12px;
+            font-size: 22px;
+            font-weight: bold;
+            font-family: 'Courier New', monospace;
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+            text-align: center;
+            margin-top: 8px;
+            animation: slideInRight 0.6s ease-out;
+        }
+
+        @keyframes slideInRight {
+            from { opacity: 0; transform: translateX(30px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .horario-info {
+            text-align: center;
+            color: #667eea;
+            font-size: 12px;
+            margin-top: 6px;
+            font-weight: 600;
+        }
+
+        .dia-semana {
+            text-align: center;
+            font-size: 16px;
+            font-weight: 700;
+            color: #764ba2;
+            margin-top: 6px;
+        }
+
+        /* Tabla de Asistencias */
+        .tabla-asistencias {
+            background: white;
+            border-radius: 18px;
+            overflow: hidden;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
+            margin-top: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.5);
+        }
+
+        .tabla-scroll {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            scroll-behavior: smooth;
+        }
+
+        table {
+            width: 100%;
+            margin: 0;
+            border-collapse: collapse;
+        }
+
+        thead {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            font-weight: 700;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        thead th {
+            padding: 16px 12px;
+            text-align: center;
+            font-size: 15px;
+            border: none;
+            white-space: nowrap;
+            font-weight: 800;
+        }
+
+        tbody tr {
+            border-bottom: 1px solid #e9ecef;
+            transition: all 0.3s ease;
+            animation: slideUp 0.5s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        tbody tr:hover {
+            background-color: #f8f9ff;
+            box-shadow: inset 0 0 10px rgba(102, 126, 234, 0.1);
+        }
+
+        tr:last-child {
+            border-bottom: none;
+        }
+
+        td {
+            padding: 16px 12px;
+            text-align: center;
+            font-size: 14px;
+            position: relative;
+            vertical-align: middle;
+            min-height: 65px;
+        }
+
+        .col-alumno {
+            text-align: left;
+            padding-left: 16px;
+            min-width: 220px;
+            background: linear-gradient(90deg, rgba(102, 126, 234, 0.05), transparent);
+            padding-right: 8px;
+        }
+
+        .nombre-alumno {
+            font-weight: 700;
+            color: #333;
+            font-size: 15px;
+            margin-bottom: 2px;
+        }
+
+        .dato-alumno {
+            color: #666;
+            font-size: 11px;
+            margin-top: 2px;
+        }
+
+        /* Botones de Asistencia */
+        .btn-asistencia {
+            width: 100%;
+            height: 50px;
+            border: none;
+            border-radius: 10px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 22px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 80px;
+        }
+
+        .btn-asistencia:active {
+            transform: scale(0.95);
+        }
+
+        .presente {
+            background: linear-gradient(135deg, #28a745, #20c997);
+            color: white !important;
+            font-weight: 800;
+            box-shadow: 0 8px 20px rgba(40, 167, 69, 0.5);
+            border: 3px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .presente:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 26px rgba(40, 167, 69, 0.6);
+            border: 3px solid rgba(255, 255, 255, 0.6);
+        }
+
+        .ausente {
+            background: linear-gradient(135deg, #dc3545, #ff6b7a);
+            color: white !important;
+            font-weight: 800;
+            box-shadow: 0 8px 20px rgba(220, 53, 69, 0.5);
+            border: 3px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .ausente:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 26px rgba(220, 53, 69, 0.6);
+            border: 3px solid rgba(255, 255, 255, 0.6);
+        }
+
+        .btn-sin-marcar {
+            background-color: #e9ecef;
+            color: #666;
+            transition: all 0.2s ease;
+            font-weight: 700;
+            border: 2px dashed #adb5bd;
+        }
+
+        .btn-sin-marcar:hover {
+            background-color: #dee2e6;
+            transform: translateY(-2px);
+            border: 2px dashed #667eea;
+        }
+
+        /* Estado */
+        .estado-badge {
+            padding: 7px 13px;
+            border-radius: 20px;
+            font-weight: 700;
+            font-size: 11px;
+            display: inline-block;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            white-space: nowrap;
+        }
+
+        .estado-activo {
+            background: linear-gradient(135deg, #28a745, #20c997);
+            color: white;
+        }
+
+        .estado-libre {
+            background: linear-gradient(135deg, #ffc107, #ff9800);
+            color: white;
+        }
+
+        /* Resumen */
+        .resumen {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 12px;
+            margin-bottom: 16px;
+            margin-top: 12px;
+        }
+
+        .card-resumen {
+            background: white;
+            padding: 14px;
+            border-radius: 14px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+            text-align: center;
+            border-left: 5px solid #667eea;
+            transition: all 0.3s ease;
+            animation: scaleIn 0.5s ease-out;
+        }
+
+        @keyframes scaleIn {
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .card-resumen:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 30px rgba(102, 126, 234, 0.2);
+        }
+
+        .card-resumen h5 {
+            color: #666;
+            font-size: 11px;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+
+        .card-resumen .numero {
+            font-size: 32px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Controles */
+        .controles {
+            background: white;
+            padding: 14px;
+            border-radius: 14px;
+            margin-bottom: 16px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid rgba(255, 255, 255, 0.5);
+        }
+
+        .controles select,
+        .controles input {
+            padding: 10px 14px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 13px;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .controles select:focus,
+        .controles input:focus {
+            border-color: #667eea;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .btn-predefinido {
+            padding: 10px 18px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 700;
+            transition: all 0.3s ease;
+            font-size: 13px;
+            white-space: nowrap;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-predefinido:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-predefinido:active {
+            transform: translateY(-1px);
+        }
+
+        .btn-limpiar {
+            background: linear-gradient(135deg, #6c757d, #495057);
+        }
+
+        .btn-limpiar:hover {
+            box-shadow: 0 8px 20px rgba(108, 117, 125, 0.4);
+        }
+
+        /* Resumen del Mes */
+        .resumen-mes {
+            background: white;
+            border-radius: 14px;
+            padding: 20px;
+            margin-top: 24px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+        }
+
+        .titulo-resumen {
+            font-size: 22px;
+            font-weight: 800;
+            color: #667eea;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .tabla-resumen {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .tabla-resumen thead {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+
+        .tabla-resumen th {
+            padding: 14px;
+            text-align: left;
+            font-weight: 700;
+            font-size: 13px;
+        }
+
+        .tabla-resumen td {
+            padding: 12px 14px;
+            border-bottom: 1px solid #e9ecef;
+            font-size: 13px;
+        }
+
+        .tabla-resumen tr:hover {
+            background-color: #f8f9ff;
+        }
+
+        .nombre-columna {
+            font-weight: 700;
+            color: #333;
+        }
+
+        .faltas-resumen {
+            font-weight: 800;
+            font-size: 16px;
+        }
+
+        .faltas-bajo {
+            color: #28a745;
+        }
+
+        .faltas-medio {
+            color: #ffc107;
+        }
+
+        .faltas-alto {
+            color: #dc3545;
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            color: white;
+            margin-top: 24px;
+            font-size: 12px;
+            padding: 12px;
+            opacity: 0.9;
+        }
+
+        /* Vista Mobile */
+        @media (max-width: 768px) {
+            body {
+                padding: 8px;
+            }
+
+            .header {
+                padding: 15px;
+            }
+
+            .titulo-principal {
+                font-size: 20px;
+            }
+
+            .logo-institucion {
+                font-size: 14px;
+            }
+
+            .logo-institucion i {
+                font-size: 22px;
+            }
+
+            .reloj-digital {
+                font-size: 20px;
+                padding: 12px 16px;
+            }
+
+            thead th {
+                padding: 14px 10px;
+                font-size: 13px;
+            }
+
+            td {
+                padding: 14px 10px;
+                font-size: 13px;
+                min-height: 60px;
+            }
+
+            .col-alumno {
+                min-width: 140px;
+                padding-left: 8px;
+            }
+
+            .nombre-alumno {
+                font-size: 12px;
+            }
+
+            .dato-alumno {
+                font-size: 10px;
+            }
+
+            .btn-asistencia {
+                height: 46px;
+                font-size: 18px;
+            }
+
+            .resumen {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 10px;
+                margin-bottom: 15px;
+            }
+
+            .card-resumen {
+                padding: 14px;
+            }
+
+            .card-resumen .numero {
+                font-size: 26px;
+            }
+
+            .controles {
+                padding: 14px;
+                gap: 8px;
+                justify-content: flex-start;
+            }
+
+            .controles select,
+            .controles input {
+                padding: 8px 10px;
+                font-size: 12px;
+            }
+
+            .btn-predefinido {
+                padding: 8px 12px;
+                font-size: 11px;
+            }
+
+            .tabla-scroll {
+                border-radius: 0 0 18px 18px;
+            }
+
+            .resumen-mes {
+                padding: 18px;
+            }
+
+            .titulo-resumen {
+                font-size: 18px;
+            }
+
+            .tabla-resumen th,
+            .tabla-resumen td {
+                padding: 10px 8px;
+                font-size: 12px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .titulo-principal {
+                font-size: 18px;
+            }
+
+            .reloj-digital {
+                font-size: 18px;
+            }
+
+            .resumen {
+                grid-template-columns: 1fr;
+            }
+
+            .controles {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .controles select,
+            .controles input,
+            .btn-predefinido {
+                width: 100%;
+            }
+
+            label {
+                width: 100%;
+            }
+
+            thead th {
+                font-size: 9px;
+            }
+
+            .col-alumno {
+                min-width: 120px;
+            }
+        }
+
+        /* Media Query Extra para mejor responsividad en móviles */
+        @media (max-width: 640px) {
+            body {
+                padding: 8px;
+            }
+
+            .header {
+                padding: 14px;
+                border-radius: 14px;
+            }
+
+            .titulo-principal {
+                font-size: 20px;
+                margin: 8px 0;
+            }
+
+            .logo-institucion {
+                font-size: 13px;
+                margin-bottom: 10px;
+            }
+
+            .logo-institucion i {
+                font-size: 22px;
+            }
+
+            .reloj-digital {
+                font-size: 18px;
+                padding: 11px 15px;
+                margin-top: 8px;
+            }
+
+            .horario-info {
+                font-size: 11px;
+                margin-top: 6px;
+            }
+
+            .dia-semana {
+                font-size: 14px;
+                margin-top: 6px;
+            }
+
+            .resumen {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 10px;
+                margin: 14px 0;
+            }
+
+            .card-resumen {
+                padding: 12px;
+                border-radius: 12px;
+            }
+
+            .card-resumen h5 {
+                font-size: 10px;
+                margin-bottom: 8px;
+            }
+
+            .card-resumen .numero {
+                font-size: 26px;
+            }
+
+            .controles {
+                padding: 12px;
+                gap: 8px;
+                margin-bottom: 14px;
+                border-radius: 12px;
+                flex-wrap: wrap;
+            }
+
+            .controles select,
+            .controles input {
+                padding: 8px 10px;
+                font-size: 12px;
+                border-radius: 6px;
+            }
+
+            .btn-predefinido {
+                padding: 8px 12px;
+                font-size: 11px;
+                border-radius: 6px;
+            }
+
+            .tabla-asistencias {
+                border-radius: 14px;
+                margin-top: 12px;
+            }
+
+            thead th {
+                padding: 12px 8px;
+                font-size: 11px;
+            }
+
+            td {
+                padding: 12px 8px;
+                font-size: 11px;
+                min-height: 55px;
+            }
+
+            .col-alumno {
+                min-width: 130px;
+                padding-left: 10px;
+                padding-right: 6px;
+            }
+
+            .nombre-alumno {
+                font-size: 12px;
+                margin-bottom: 3px;
+            }
+
+            .dato-alumno {
+                font-size: 9px;
+                margin-top: 2px;
+            }
+
+            .btn-asistencia {
+                height: 50px;
+                font-size: 17px;
+                border-radius: 10px;
+                font-weight: 800;
+            }
+
+            .estado-badge {
+                padding: 5px 10px;
+                font-size: 9px;
+            }
+
+            .resumen-mes {
+                padding: 16px;
+                margin-top: 20px;
+                border-radius: 12px;
+            }
+
+            .titulo-resumen {
+                font-size: 16px;
+                margin-bottom: 14px;
+            }
+
+            .tabla-resumen th,
+            .tabla-resumen td {
+                padding: 10px 8px;
+                font-size: 10px;
+            }
+
+            .footer {
+                margin-top: 20px;
+                font-size: 10px;
+            }
+
+            label {
+                margin-right: 6px;
+                font-size: 12px;
+            }
+        }
+
+        /* Para smartphones muy pequeños */
+        @media (max-width: 380px) {
+            .header {
+                padding: 12px;
+            }
+
+            .titulo-principal {
+                font-size: 18px;
+            }
+
+            .logo-institucion {
+                font-size: 12px;
+            }
+
+            .logo-institucion i {
+                font-size: 20px;
+            }
+
+            .reloj-digital {
+                font-size: 16px;
+                padding: 10px 13px;
+            }
+
+            .resumen {
+                grid-template-columns: 1fr;
+                gap: 8px;
+            }
+
+            .card-resumen {
+                padding: 10px;
+            }
+
+            .card-resumen .numero {
+                font-size: 24px;
+            }
+
+            .controles {
+                padding: 10px;
+                gap: 6px;
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .controles select,
+            .controles input,
+            .btn-predefinido {
+                width: 100%;
+                font-size: 11px;
+                padding: 8px 10px;
+            }
+
+            label {
+                width: 100%;
+                margin-right: 0;
+                margin-bottom: 4px;
+            }
+
+            thead th {
+                padding: 10px 6px;
+                font-size: 9px;
+            }
+
+            td {
+                padding: 10px 6px;
+                font-size: 10px;
+                min-height: 55px;
+            }
+
+            .col-alumno {
+                min-width: 90px;
+                padding-right: 4px;
+            }
+
+            .nombre-alumno {
+                font-size: 11px;
+            }
+
+            .dato-alumno {
+                font-size: 8px;
+            }
+
+            .btn-asistencia {
+                height: 48px;
+                font-size: 16px;
+                font-weight: 800;
+            }
+
+            .estado-badge {
+                padding: 4px 8px;
+                font-size: 8px;
+            }
+
+            .resumen-mes {
+                padding: 12px;
+                margin-top: 15px;
+            }
+
+            .titulo-resumen {
+                font-size: 14px;
+                margin-bottom: 12px;
+            }
+
+            .tabla-resumen th,
+            .tabla-resumen td {
+                padding: 8px 6px;
+                font-size: 9px;
+            }
+
+            .footer {
+                font-size: 9px;
+            }
+        }
+
+        label {
+            font-weight: 700;
+            color: #667eea;
+            margin-right: 8px;
+            margin-bottom: 0;
+            white-space: nowrap;
+        }
+    </style>
+</head>
+<body>
+    <div class="container-main">
+        <!-- Header -->
+        <div class="header">
+            <div class="logo-institucion">
+                <i class="fas fa-school"></i>
+                <span>Instituto Educativo "Excelencia Académica"</span>
+            </div>
+            
+            <h1 class="titulo-principal">📚 Sistema de Control de Asistencias</h1>
+            
+            <div class="reloj-digital" id="reloj">07:00:00</div>
+            <div class="horario-info">Horario: 7:00 AM - 11:45 AM</div>
+            <div class="dia-semana" id="diaSemana">Lunes, 20 de Febrero</div>
+        </div>
+
+        <!-- Resumen Estadísticas -->
+        <div class="resumen">
+            <div class="card-resumen">
+                <h5>Total Alumnos</h5>
+                <div class="numero" id="totalAlumnos">20</div>
+            </div>
+            <div class="card-resumen">
+                <h5>Asistentes Hoy</h5>
+                <div class="numero" id="asistentesHoy">0</div>
+            </div>
+            <div class="card-resumen">
+                <h5>Ausentes Hoy</h5>
+                <div class="numero" id="ausentesHoy">0</div>
+            </div>
+            <div class="card-resumen">
+                <h5>Estado "Libre"</h5>
+                <div class="numero" id="estadoLibre">0</div>
+            </div>
+        </div>
+
+        <!-- Controles -->
+        <div class="controles">
+            <label for="mesSeleccionado">Mes:</label>
+            <select id="mesSeleccionado">
+                <option value="0">Enero</option>
+                <option value="1">Febrero</option>
+                <option value="2">Marzo</option>
+                <option value="3">Abril</option>
+                <option value="4">Mayo</option>
+                <option value="5">Junio</option>
+                <option value="6">Julio</option>
+                <option value="7">Agosto</option>
+                <option value="8">Septiembre</option>
+                <option value="9">Octubre</option>
+                <option value="10">Noviembre</option>
+                <option value="11">Diciembre</option>
+            </select>
+
+            <button class="btn-predefinido" onclick="marcarTodosPresenteHoy()">
+                <i class="fas fa-check"></i> Todos Presentes Hoy
+            </button>
+
+            <button class="btn-predefinido btn-limpiar" onclick="limpiarDatos()">
+                <i class="fas fa-redo"></i> Limpiar Datos
+            </button>
+
+            <button class="btn-predefinido btn-limpiar" onclick="exportarDatos()">
+                <i class="fas fa-download"></i> Descargar
+            </button>
+        </div>
+
+        <!-- Tabla de Asistencias -->
+        <div class="tabla-asistencias">
+            <div class="tabla-scroll">
+                <table id="tablaAsistencia">
+                    <thead>
+                        <tr>
+                            <th style="text-align: left; padding-left: 20px;">Alumno</th>
+                            <th>Estado</th>
+                            <th>Faltas</th>
+                            <th id="encabezado-dias"></th>
+                        </tr>
+                    </thead>
+                    <tbody id="cuerpoTabla"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Resumen del Mes -->
+        <div class="resumen-mes">
+            <div class="titulo-resumen">
+                <i class="fas fa-chart-bar"></i> Resumen de Faltas del Mes
+            </div>
+            <div style="overflow-x: auto;">
+                <table class="tabla-resumen">
+                    <thead>
+                        <tr>
+                            <th>Alumno</th>
+                            <th style="text-align: center;">Total Faltas</th>
+                            <th style="text-align: center;">Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody id="cuerpoResumenMes"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <p>© 2026 Instituto Educativo "Excelencia Académica" - Sistema de Asistencias v1.0</p>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Datos de estudiantes
+        const estudiantes = [
+            { id: 1, nombre: "Carlos", apellido: "García López", matricula: "MAT001", dni: "12345678", edad: 15 },
+            { id: 2, nombre: "María", apellido: "Rodríguez Pérez", matricula: "MAT002", dni: "12345679", edad: 15 },
+            { id: 3, nombre: "Juan", apellido: "Martínez González", matricula: "MAT003", dni: "12345680", edad: 16 },
+            { id: 4, nombre: "Paula", apellido: "Sánchez López", matricula: "MAT004", dni: "12345681", edad: 15 },
+            { id: 5, nombre: "David", apellido: "Fernández Díaz", matricula: "MAT005", dni: "12345682", edad: 16 },
+            { id: 6, nombre: "Andrea", apellido: "López García", matricula: "MAT006", dni: "12345683", edad: 15 },
+            { id: 7, nombre: "Luis", apellido: "González Ruiz", matricula: "MAT007", dni: "12345684", edad: 17 },
+            { id: 8, nombre: "Sofia", apellido: "Jiménez Torres", matricula: "MAT008", dni: "12345685", edad: 15 },
+            { id: 9, nombre: "Miguel", apellido: "Castillo Romero", matricula: "MAT009", dni: "12345686", edad: 16 },
+            { id: 10, nombre: "Elena", apellido: "Vargas Silva", matricula: "MAT010", dni: "12345687", edad: 15 },
+            { id: 11, nombre: "Alberto", apellido: "Suárez Moreno", matricula: "MAT011", dni: "12345688", edad: 16 },
+            { id: 12, nombre: "Carmen", apellido: "Flores Delgado", matricula: "MAT012", dni: "12345689", edad: 15 },
+            { id: 13, nombre: "Pablo", apellido: "Guerrero Dominguez", matricula: "MAT013", dni: "12345690", edad: 17 },
+            { id: 14, nombre: "Isabela", apellido: "Morales Ramos", matricula: "MAT014", dni: "12345691", edad: 15 },
+            { id: 15, nombre: "Daniel", apellido: "Reyes Acosta", matricula: "MAT015", dni: "12345692", edad: 16 },
+            { id: 16, nombre: "Valentina", apellido: "Herrera Medina", matricula: "MAT016", dni: "12345693", edad: 15 },
+            { id: 17, nombre: "Sergio", apellido: "Campos Navarro", matricula: "MAT017", dni: "12345694", edad: 16 },
+            { id: 18, nombre: "Victoria", apellido: "Molina Santos", matricula: "MAT018", dni: "12345695", edad: 15 },
+            { id: 19, nombre: "Roberto", apellido: "Romero Ortiz", matricula: "MAT019", dni: "12345696", edad: 17 },
+            { id: 20, nombre: "Natalia", apellido: "Cortés Pacheco", matricula: "MAT020", dni: "12345697", edad: 15 }
+        ];
+
+        // Estructura de asistencias
+        let asistencias = {};
+        let mesActual = 1; // Febrero
+        let diaActualMostrado = 20;
+        let diasMes = 28;
+        let diaSemanaMostrado = 1; // 1=Lunes, 5=Viernes
+
+        const diasSemana = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+        const meses = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
+                      'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+
+        // Obtener el día de semana laboral (1=Lunes, 5=Viernes)
+        function obtenerDiaSemanaTrabajable(fecha) {
+            const dia = fecha.getDay(); // 0=Domingo, 1=Lunes, 6=Sábado
+            // Devolvemos solo si está entre lunes (1) y viernes (5)
+            if (dia >= 1 && dia <= 5) {
+                return dia;
+            }
+            return null;
+        }
+
+        // Inicializar
+        function inicializar() {
+            // Crear estructura de datos
+            estudiantes.forEach(est => {
+                if (!asistencias[est.id]) {
+                    asistencias[est.id] = {
+                        nombre: est.nombre,
+                        apellido: est.apellido,
+                        matricula: est.matricula,
+                        dni: est.dni,
+                        edad: est.edad,
+                        asistencias: {}
+                    };
+                }
+            });
+
+            // Obtener mes actual del sistema
+            const hoy = new Date();
+            mesActual = hoy.getMonth();
+            diaActualMostrado = hoy.getDate();
+            document.getElementById('mesSeleccionado').value = mesActual;
+            diasMes = obtenerDiasDelMes(mesActual);
+            diaSemanaMostrado = obtenerDiaSemanaTrabajable(hoy) || 1;
+
+            // Inicializar tabla
+            renderizarTabla();
+            renderizarResumenMes();
+            actualizarReloj();
+            actualizarDiaSemana();
+            
+            // Actualizar cada segundo
+            setInterval(() => {
+                actualizarReloj();
+                verificarCambioDeDia();
+            }, 1000);
+
+            actualizarEstadisticas();
+
+            // Eventos
+            document.getElementById('mesSeleccionado').addEventListener('change', (e) => {
+                mesActual = parseInt(e.target.value);
+                diasMes = obtenerDiasDelMes(mesActual);
+                renderizarTabla();
+                renderizarResumenMes();
+            });
+        }
+
+        // Reloj Digital
+        function actualizarReloj() {
+            const ahora = new Date();
+            let horas = ahora.getHours();
+            let minutos = ahora.getMinutes();
+            let segundos = ahora.getSeconds();
+
+            const formato = 
+                String(horas).padStart(2, '0') + ':' +
+                String(minutos).padStart(2, '0') + ':' +
+                String(segundos).padStart(2, '0');
+
+            document.getElementById('reloj').textContent = formato;
+        }
+
+        // Actualizar día de semana
+        function actualizarDiaSemana() {
+            const hoy = new Date();
+            const diaSemana = diasSemana[hoy.getDay()];
+            const dia = hoy.getDate();
+            const mes = meses[hoy.getMonth()];
+            document.getElementById('diaSemana').textContent = `${diaSemana}, ${dia} de ${mes}`;
+        }
+
+        // Verificar cambio de día
+        function verificarCambioDeDia() {
+            const hoy = new Date();
+            const dia = hoy.getDate();
+            const diaSemana = obtenerDiaSemanaTrabajable(hoy);
+            
+            if (dia !== diaActualMostrado || (diaSemana && diaSemana !== diaSemanaMostrado)) {
+                diaActualMostrado = dia;
+                if (diaSemana) {
+                    diaSemanaMostrado = diaSemana;
+                }
+                actualizarDiaSemana();
+                if (dia <= diasMes) {
+                    renderizarTabla();
+                    actualizarEstadisticas();
+                }
+            }
+        }
+
+        // Obtener días del mes
+        function obtenerDiasDelMes(mes) {
+            const year = new Date().getFullYear();
+            return new Date(year, mes + 1, 0).getDate();
+        }
+
+        // Renderizar tabla
+        function renderizarTabla() {
+            const cuerpo = document.getElementById('cuerpoTabla');
+            cuerpo.innerHTML = '';
+
+            // Encontrar la fecha actual del día de semana
+            let fechaDelDia = null;
+            for (let i = 1; i <= diasMes; i++) {
+                const fecha = new Date(new Date().getFullYear(), mesActual, i);
+                if (obtenerDiaSemanaTrabajable(fecha) === diaSemanaMostrado) {
+                    if (i <= diaActualMostrado) {
+                        fechaDelDia = i;
+                    }
+                }
+            }
+
+            if (!fechaDelDia) {
+                fechaDelDia = diaActualMostrado;
+            }
+
+            // Encabezado con el día actual
+            const fecha = new Date(new Date().getFullYear(), mesActual, fechaDelDia);
+            const diaLetra = diasSemana[fecha.getDay()];
+            const encabezado = `<th style="text-align: left; padding-left: 20px;">Alumno</th>
+                                <th>Estado</th>
+                                <th>Faltas</th>
+                                <th style="background: rgba(255,255,255,0.1);">${diaLetra}<br><span style="font-size: 16px; font-weight: 900;">${fechaDelDia}</span></th>`;
+
+            document.getElementById('encabezado-dias').innerHTML = encabezado;
+
+            // Cuerpo
+            estudiantes.forEach((est, index) => {
+                const faltas = contarFaltas(est.id, mesActual);
+                const esLibre = faltas >= 15;
+
+                let fila = `<tr style="animation-delay: ${index * 0.05}s;">
+                    <td class="col-alumno">
+                        <div class="nombre-alumno">${est.nombre} ${est.apellido}</div>
+                        <div class="dato-alumno">🏫 ${est.matricula}</div>
+                        <div class="dato-alumno">📋 ${est.dni}</div>
+                        <div class="dato-alumno">👤 ${est.edad} años</div>
+                    </td>
+                    <td>
+                        <span class="estado-badge ${esLibre ? 'estado-libre' : 'estado-activo'}">
+                            ${esLibre ? '🟡 LIBRE' : '✅ ACTIVO'}
+                        </span>
+                    </td>
+                    <td><strong style="color: #dc3545; font-size: 16px;">${faltas}</strong>/<span style="color: #666;">15</span></td>`;
+
+                const clave = `${mesActual}-${fechaDelDia}`;
+                const estado = asistencias[est.id].asistencias[clave];
+
+                if (estado === 'presente') {
+                    fila += `<td>
+                        <button class="btn-asistencia presente" onclick="marcarAsistencia(${est.id}, ${fechaDelDia}, 'ausente')" title="Click para marcar ausente">
+                            <i class="fas fa-check"></i>
+                        </button>
+                    </td>`;
+                } else if (estado === 'ausente') {
+                    fila += `<td>
+                        <button class="btn-asistencia ausente" onclick="marcarAsistencia(${est.id}, ${fechaDelDia}, 'presente')" title="Click para marcar presente">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </td>`;
+                } else {
+                    fila += `<td>
+                        <button class="btn-asistencia btn-sin-marcar" onclick="mostrarMenuAsistencia(event, ${est.id}, ${fechaDelDia})">
+                            -
+                        </button>
+                    </td>`;
+                }
+
+                fila += '</tr>';
+                cuerpo.innerHTML += fila;
+            });
+
+            actualizarEstadisticas();
+        }
+
+        // Marcar asistencia
+        function marcarAsistencia(idEstudiante, dia, estado) {
+            const clave = `${mesActual}-${dia}`;
+            asistencias[idEstudiante].asistencias[clave] = estado;
+            guardarEnLocalStorage();
+            renderizarTabla();
+            renderizarResumenMes();
+        }
+
+        // Menú para marcar asistencia
+        function mostrarMenuAsistencia(event, idEstudiante, dia) {
+            event.preventDefault();
+            const btn = event.target.closest('.btn-asistencia');
+            
+            // Remover menús previos
+            document.querySelectorAll('.menu-asistencia').forEach(m => m.remove());
+            
+            const menu = document.createElement('div');
+            menu.className = 'menu-asistencia';
+            menu.style.position = 'fixed';
+            menu.style.background = 'white';
+            menu.style.border = '2px solid #667eea';
+            menu.style.borderRadius = '10px';
+            menu.style.boxShadow = '0 8px 24px rgba(0,0,0,0.25)';
+            menu.style.zIndex = '2000';
+            menu.style.display = 'flex';
+            menu.style.gap = '8px';
+            menu.style.padding = '10px';
+            menu.style.animation = 'slideUp 0.3s ease-out';
+            menu.innerHTML = `
+                <button onclick="marcarAsistencia(${idEstudiante}, ${dia}, 'presente'); this.parentElement.remove();" 
+                    style="background: linear-gradient(135deg, #28a745, #20c997); color: white; border: none; padding: 10px 14px; border-radius: 6px; cursor: pointer; font-weight: 700; transition: all 0.2s ease;">
+                    ✓ Presente
+                </button>
+                <button onclick="marcarAsistencia(${idEstudiante}, ${dia}, 'ausente'); this.parentElement.remove();" 
+                    style="background: linear-gradient(135deg, #dc3545, #ff6b7a); color: white; border: none; padding: 10px 14px; border-radius: 6px; cursor: pointer; font-weight: 700; transition: all 0.2s ease;">
+                    ✕ Ausente
+                </button>
+            `;
+
+            const rect = btn.getBoundingClientRect();
+            menu.style.top = (rect.bottom + 5) + 'px';
+            menu.style.left = (rect.left) + 'px';
+
+            document.body.appendChild(menu);
+
+            // Cerrar al hacer click fuera
+            setTimeout(() => {
+                document.addEventListener('click', function cerrarMenu(e) {
+                    if (!menu.contains(e.target) && e.target !== btn) {
+                        menu.remove();
+                        document.removeEventListener('click', cerrarMenu);
+                    }
+                });
+            }, 0);
+        }
+
+        // Renderizar resumen del mes
+        function renderizarResumenMes() {
+            const tbody = document.getElementById('cuerpoResumenMes');
+            tbody.innerHTML = '';
+
+            estudiantes.forEach((est) => {
+                const faltas = contarFaltas(est.id, mesActual);
+                const esLibre = faltas >= 15;
+                let colorClase = 'faltas-bajo';
+                
+                if (faltas >= 12) {
+                    colorClase = 'faltas-alto';
+                } else if (faltas >= 8) {
+                    colorClase = 'faltas-medio';
+                }
+
+                const fila = `<tr>
+                    <td class="nombre-columna">${est.nombre} ${est.apellido}</td>
+                    <td style="text-align: center;">
+                        <span class="faltas-resumen ${colorClase}">${faltas}</span> / 15
+                    </td>
+                    <td style="text-align: center;">
+                        <span class="estado-badge ${esLibre ? 'estado-libre' : 'estado-activo'}">
+                            ${esLibre ? '🟡 LIBRE' : '✅ ACTIVO'}
+                        </span>
+                    </td>
+                </tr>`;
+                tbody.innerHTML += fila;
+            });
+        }
+
+        // Contar faltas
+        function contarFaltas(idEstudiante, mes) {
+            const dias = obtenerDiasDelMes(mes);
+            let faltas = 0;
+
+            for (let dia = 1; dia <= dias; dia++) {
+                const clave = `${mes}-${dia}`;
+                const estado = asistencias[idEstudiante].asistencias[clave];
+                if (estado === 'ausente') {
+                    faltas++;
+                }
+            }
+
+            return faltas;
+        }
+
+        // Marcar todos presentes hoy
+        function marcarTodosPresenteHoy() {
+            // Encontrar la fecha actual del día de semana
+            let fechaDelDia = null;
+            for (let i = 1; i <= diasMes; i++) {
+                const fecha = new Date(new Date().getFullYear(), mesActual, i);
+                if (obtenerDiaSemanaTrabajable(fecha) === diaSemanaMostrado) {
+                    if (i <= diaActualMostrado) {
+                        fechaDelDia = i;
+                    }
+                }
+            }
+            
+            if (!fechaDelDia || fechaDelDia > diasMes) return;
+            
+            estudiantes.forEach(est => {
+                marcarAsistencia(est.id, fechaDelDia, 'presente');
+            });
+        }
+
+        // Actualizar estadísticas
+        function actualizarEstadisticas() {
+            // Encontrar la fecha actual del día de semana
+            let fechaDelDia = null;
+            for (let i = 1; i <= diasMes; i++) {
+                const fecha = new Date(new Date().getFullYear(), mesActual, i);
+                if (obtenerDiaSemanaTrabajable(fecha) === diaSemanaMostrado) {
+                    if (i <= diaActualMostrado) {
+                        fechaDelDia = i;
+                    }
+                }
+            }
+
+            if (!fechaDelDia) {
+                fechaDelDia = diaActualMostrado;
+            }
+
+            let asistentesHoy = 0;
+            let ausentesHoy = 0;
+            let estadoLibre = 0;
+
+            estudiantes.forEach(est => {
+                const faltas = contarFaltas(est.id, mesActual);
+                if (faltas >= 15) {
+                    estadoLibre++;
+                }
+
+                const clave = `${mesActual}-${fechaDelDia}`;
+                const estado = asistencias[est.id].asistencias[clave];
+                if (estado === 'presente') asistentesHoy++;
+                if (estado === 'ausente') ausentesHoy++;
+            });
+
+            document.getElementById('asistentesHoy').textContent = asistentesHoy;
+            document.getElementById('ausentesHoy').textContent = ausentesHoy;
+            document.getElementById('estadoLibre').textContent = estadoLibre;
+        }
+
+        // Guardar en localStorage
+        function guardarEnLocalStorage() {
+            localStorage.setItem('asistencias', JSON.stringify(asistencias));
+        }
+
+        // Cargar de localStorage
+        function cargarDelLocalStorage() {
+            const datos = localStorage.getItem('asistencias');
+            if (datos) {
+                Object.assign(asistencias, JSON.parse(datos));
+            }
+        }
+
+        // Limpiar datos
+        function limpiarDatos() {
+            if (confirm('¿Estás seguro de que deseas eliminar todos los datos? Esta acción no se puede deshacer.')) {
+                asistencias = {};
+                estudiantes.forEach(est => {
+                    asistencias[est.id] = {
+                        nombre: est.nombre,
+                        apellido: est.apellido,
+                        matricula: est.matricula,
+                        dni: est.dni,
+                        edad: est.edad,
+                        asistencias: {}
+                    };
+                });
+                localStorage.removeItem('asistencias');
+                renderizarTabla();
+                renderizarResumenMes();
+            }
+        }
+
+        // Exportar datos
+        function exportarDatos() {
+            let csv = 'Alumno,DNI,Matricula,Edad,Faltas,Estado\n';
+
+            estudiantes.forEach(est => {
+                const faltas = contarFaltas(est.id, mesActual);
+                const estado = faltas >= 15 ? 'LIBRE' : 'ACTIVO';
+                csv += `"${est.nombre} ${est.apellido}","${est.dni}","${est.matricula}",${est.edad},${faltas},"${estado}"\n`;
+            });
+
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement("a");
+            const url = URL.createObjectURL(blob);
+            link.setAttribute("href", url);
+            link.setAttribute("download", `asistencias_${meses[mesActual]}.csv`);
+            link.style.visibility = 'hidden';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        // Iniciar
+        cargarDelLocalStorage();
+        inicializar();
+    </script>
+</body>
+</html>
